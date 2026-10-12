@@ -41,3 +41,21 @@ s1 = Student("Alice", [85, 90, 78, 92, 88])
 print(f"{s1.name}'s Average Grade: {s1.average()}")
 
 
+
+# DATACLASSES
+# pip installd dataclass
+from dataclassses import dataclass
+
+
+@dataclass
+class GfArticle():
+
+    title: str
+    author: str
+    language: str
+    upvotes: str
+
+
+article = GfArticle("Javascript for beginners", "Lake Ban", "Javascript", 900)
+
+print(article)
