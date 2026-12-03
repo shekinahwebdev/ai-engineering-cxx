@@ -1,0 +1,693 @@
+
+============================================================================
+STEP 1: PROBLEM DEFINITION
+============================================================================
+Goal: classify an unseen email as SPAM or NOT_SPAM.
+Number of training emails = 24
+Number of testing emails  = 16
+Method: Multinomial Naive Bayes using word frequencies.
+
+============================================================================
+STEP 2: FEATURE SELECTION AND EXTRACTION
+============================================================================
+Selected vocabulary V = {dear, friend, lunch, money}
+Vocabulary size |V| = 4
+Tokenization: lowercase text and count complete words, not substrings.
+Other words in each realistic email are ignored when keywords.csv is used.
+
+============================================================================
+STEP 3: TRAINING STATISTICS AND PRIOR PROBABILITIES
+============================================================================
+
+Class: NOT_SPAM
+Number of emails = 17
+  count(dear, NOT_SPAM) = 8
+  count(friend, NOT_SPAM) = 5
+  count(lunch, NOT_SPAM) = 3
+  count(money, NOT_SPAM) = 1
+Total selected keyword occurrences = 17
+P(NOT_SPAM) = number of NOT_SPAM emails / total training emails
+       = 17 / 24 = 0.70833333
+
+Class: SPAM
+Number of emails = 7
+  count(dear, SPAM) = 2
+  count(friend, SPAM) = 1
+  count(lunch, SPAM) = 0
+  count(money, SPAM) = 4
+Total selected keyword occurrences = 7
+P(SPAM) = number of SPAM emails / total training emails
+       = 7 / 24 = 0.29166667
+
+NOTE: Class priors use EMAIL COUNTS, not keyword counts.
+
+============================================================================
+STEP 4: TRAINING: LAPLACE SMOOTHING AND LIKELIHOODS
+============================================================================
+Formula: P(word | class) = (count(word, class) + 1) / (total selected words in class + |V|)
+
+Class NOT_SPAM: denominator = 17 + 4 = 21
+P(dear | NOT_SPAM) = (8 + 1) / (17 + 4) = 9/21 = 0.42857143
+P(friend | NOT_SPAM) = (5 + 1) / (17 + 4) = 6/21 = 0.28571429
+P(lunch | NOT_SPAM) = (3 + 1) / (17 + 4) = 4/21 = 0.19047619
+P(money | NOT_SPAM) = (1 + 1) / (17 + 4) = 2/21 = 0.09523810
+Check: sum of likelihoods = 1.00000000
+
+Class SPAM: denominator = 7 + 4 = 11
+P(dear | SPAM) = (2 + 1) / (7 + 4) = 3/11 = 0.27272727
+P(friend | SPAM) = (1 + 1) / (7 + 4) = 2/11 = 0.18181818
+P(lunch | SPAM) = (0 + 1) / (7 + 4) = 1/11 = 0.09090909
+P(money | SPAM) = (4 + 1) / (7 + 4) = 5/11 = 0.45454545
+Check: sum of likelihoods = 1.00000000
+
+============================================================================
+STEP 5: THE TRAINED MODEL
+============================================================================
+The model consists of the two prior probabilities and the likelihood table above.
+No test labels or test keyword frequencies are used to train the model.
+
+============================================================================
+STEP 6: TESTING: SHOW EVERY MULTIPLICATION
+============================================================================
+
+TEST EMAIL 1 (ID: TE001)
+Complete email: Dear friend, I hope you are doing well. Please confirm whether you can attend our meeting tomorrow morning. Kind regards, The Research Office.
+Extracted feature vector: dear=1, friend=1, lunch=0, money=0
+
+Calculate Score(NOT_SPAM)
+Score(NOT_SPAM) = P(NOT_SPAM) × PRODUCT[P(word | NOT_SPAM) ^ frequency(word)]
+Start with prior P(NOT_SPAM) = 0.7083333333
+  dear: P(dear|NOT_SPAM)^1 = (0.42857143)^1 = 0.428571428571
+  Running multiplication = 0.30357142857143
+  friend: P(friend|NOT_SPAM)^1 = (0.28571429)^1 = 0.285714285714
+  Running multiplication = 0.08673469387755
+  lunch: frequency 0, so factor = 1 (no effect)
+  money: frequency 0, so factor = 1 (no effect)
+Full substitution: 0.70833333 × (0.42857143)^1 × (0.28571429)^1
+FINAL Score(NOT_SPAM) = 0.086734693878
+
+Calculate Score(SPAM)
+Score(SPAM) = P(SPAM) × PRODUCT[P(word | SPAM) ^ frequency(word)]
+Start with prior P(SPAM) = 0.2916666667
+  dear: P(dear|SPAM)^1 = (0.27272727)^1 = 0.272727272727
+  Running multiplication = 0.07954545454545
+  friend: P(friend|SPAM)^1 = (0.18181818)^1 = 0.181818181818
+  Running multiplication = 0.01446280991736
+  lunch: frequency 0, so factor = 1 (no effect)
+  money: frequency 0, so factor = 1 (no effect)
+Full substitution: 0.29166667 × (0.27272727)^1 × (0.18181818)^1
+FINAL Score(SPAM) = 0.014462809917
+
+STEP 7: DECISION RULE AND EXPLAINABLE AI
+Compare Score(NOT_SPAM)=0.086734693878 and Score(SPAM)=0.014462809917
+Posterior = class score / (NOT_SPAM score + SPAM score)
+P(NOT_SPAM | email) = 0.086734693878 / 0.101197503795 = 85.708333%
+P(SPAM | email) = 0.014462809917 / 0.101197503795 = 14.291667%
+FINAL PREDICTION = NOT_SPAM
+Keyword explanations (individual likelihood comparison):
+  dear appears 1 time(s); P(dear|NOT_SPAM)=0.428571, P(dear|SPAM)=0.272727; favors NOT_SPAM
+  friend appears 1 time(s); P(friend|NOT_SPAM)=0.285714, P(friend|SPAM)=0.181818; favors NOT_SPAM
+Actual label = NOT_SPAM; correct = True
+
+TEST EMAIL 2 (ID: TE002)
+Complete email: Dear coordinator, please review the revised teaching schedule and confirm your availability. Thank you.
+Extracted feature vector: dear=1, friend=0, lunch=0, money=0
+
+Calculate Score(NOT_SPAM)
+Score(NOT_SPAM) = P(NOT_SPAM) × PRODUCT[P(word | NOT_SPAM) ^ frequency(word)]
+Start with prior P(NOT_SPAM) = 0.7083333333
+  dear: P(dear|NOT_SPAM)^1 = (0.42857143)^1 = 0.428571428571
+  Running multiplication = 0.30357142857143
+  friend: frequency 0, so factor = 1 (no effect)
+  lunch: frequency 0, so factor = 1 (no effect)
+  money: frequency 0, so factor = 1 (no effect)
+Full substitution: 0.70833333 × (0.42857143)^1
+FINAL Score(NOT_SPAM) = 0.303571428571
+
+Calculate Score(SPAM)
+Score(SPAM) = P(SPAM) × PRODUCT[P(word | SPAM) ^ frequency(word)]
+Start with prior P(SPAM) = 0.2916666667
+  dear: P(dear|SPAM)^1 = (0.27272727)^1 = 0.272727272727
+  Running multiplication = 0.07954545454545
+  friend: frequency 0, so factor = 1 (no effect)
+  lunch: frequency 0, so factor = 1 (no effect)
+  money: frequency 0, so factor = 1 (no effect)
+Full substitution: 0.29166667 × (0.27272727)^1
+FINAL Score(SPAM) = 0.079545454545
+
+STEP 7: DECISION RULE AND EXPLAINABLE AI
+Compare Score(NOT_SPAM)=0.303571428571 and Score(SPAM)=0.079545454545
+Posterior = class score / (NOT_SPAM score + SPAM score)
+P(NOT_SPAM | email) = 0.303571428571 / 0.383116883117 = 79.237288%
+P(SPAM | email) = 0.079545454545 / 0.383116883117 = 20.762712%
+FINAL PREDICTION = NOT_SPAM
+Keyword explanations (individual likelihood comparison):
+  dear appears 1 time(s); P(dear|NOT_SPAM)=0.428571, P(dear|SPAM)=0.272727; favors NOT_SPAM
+Actual label = NOT_SPAM; correct = True
+
+TEST EMAIL 3 (ID: TE003)
+Complete email: My friend will present the research findings at our departmental seminar on Friday.
+Extracted feature vector: dear=0, friend=1, lunch=0, money=0
+
+Calculate Score(NOT_SPAM)
+Score(NOT_SPAM) = P(NOT_SPAM) × PRODUCT[P(word | NOT_SPAM) ^ frequency(word)]
+Start with prior P(NOT_SPAM) = 0.7083333333
+  dear: frequency 0, so factor = 1 (no effect)
+  friend: P(friend|NOT_SPAM)^1 = (0.28571429)^1 = 0.285714285714
+  Running multiplication = 0.20238095238095
+  lunch: frequency 0, so factor = 1 (no effect)
+  money: frequency 0, so factor = 1 (no effect)
+Full substitution: 0.70833333 × (0.28571429)^1
+FINAL Score(NOT_SPAM) = 0.202380952381
+
+Calculate Score(SPAM)
+Score(SPAM) = P(SPAM) × PRODUCT[P(word | SPAM) ^ frequency(word)]
+Start with prior P(SPAM) = 0.2916666667
+  dear: frequency 0, so factor = 1 (no effect)
+  friend: P(friend|SPAM)^1 = (0.18181818)^1 = 0.181818181818
+  Running multiplication = 0.05303030303030
+  lunch: frequency 0, so factor = 1 (no effect)
+  money: frequency 0, so factor = 1 (no effect)
+Full substitution: 0.29166667 × (0.18181818)^1
+FINAL Score(SPAM) = 0.053030303030
+
+STEP 7: DECISION RULE AND EXPLAINABLE AI
+Compare Score(NOT_SPAM)=0.202380952381 and Score(SPAM)=0.053030303030
+Posterior = class score / (NOT_SPAM score + SPAM score)
+P(NOT_SPAM | email) = 0.202380952381 / 0.255411255411 = 79.237288%
+P(SPAM | email) = 0.053030303030 / 0.255411255411 = 20.762712%
+FINAL PREDICTION = NOT_SPAM
+Keyword explanations (individual likelihood comparison):
+  friend appears 1 time(s); P(friend|NOT_SPAM)=0.285714, P(friend|SPAM)=0.181818; favors NOT_SPAM
+Actual label = NOT_SPAM; correct = True
+
+TEST EMAIL 4 (ID: TE004)
+Complete email: Please join the faculty for lunch after the annual research meeting tomorrow.
+Extracted feature vector: dear=0, friend=0, lunch=1, money=0
+
+Calculate Score(NOT_SPAM)
+Score(NOT_SPAM) = P(NOT_SPAM) × PRODUCT[P(word | NOT_SPAM) ^ frequency(word)]
+Start with prior P(NOT_SPAM) = 0.7083333333
+  dear: frequency 0, so factor = 1 (no effect)
+  friend: frequency 0, so factor = 1 (no effect)
+  lunch: P(lunch|NOT_SPAM)^1 = (0.19047619)^1 = 0.190476190476
+  Running multiplication = 0.13492063492063
+  money: frequency 0, so factor = 1 (no effect)
+Full substitution: 0.70833333 × (0.19047619)^1
+FINAL Score(NOT_SPAM) = 0.134920634921
+
+Calculate Score(SPAM)
+Score(SPAM) = P(SPAM) × PRODUCT[P(word | SPAM) ^ frequency(word)]
+Start with prior P(SPAM) = 0.2916666667
+  dear: frequency 0, so factor = 1 (no effect)
+  friend: frequency 0, so factor = 1 (no effect)
+  lunch: P(lunch|SPAM)^1 = (0.09090909)^1 = 0.090909090909
+  Running multiplication = 0.02651515151515
+  money: frequency 0, so factor = 1 (no effect)
+Full substitution: 0.29166667 × (0.09090909)^1
+FINAL Score(SPAM) = 0.026515151515
+
+STEP 7: DECISION RULE AND EXPLAINABLE AI
+Compare Score(NOT_SPAM)=0.134920634921 and Score(SPAM)=0.026515151515
+Posterior = class score / (NOT_SPAM score + SPAM score)
+P(NOT_SPAM | email) = 0.134920634921 / 0.161435786436 = 83.575419%
+P(SPAM | email) = 0.026515151515 / 0.161435786436 = 16.424581%
+FINAL PREDICTION = NOT_SPAM
+Keyword explanations (individual likelihood comparison):
+  lunch appears 1 time(s); P(lunch|NOT_SPAM)=0.190476, P(lunch|SPAM)=0.090909; favors NOT_SPAM
+Actual label = NOT_SPAM; correct = True
+
+TEST EMAIL 5 (ID: TE005)
+Complete email: Dear colleague, your friend from the library team has reserved a table for lunch after the workshop.
+Extracted feature vector: dear=1, friend=1, lunch=1, money=0
+
+Calculate Score(NOT_SPAM)
+Score(NOT_SPAM) = P(NOT_SPAM) × PRODUCT[P(word | NOT_SPAM) ^ frequency(word)]
+Start with prior P(NOT_SPAM) = 0.7083333333
+  dear: P(dear|NOT_SPAM)^1 = (0.42857143)^1 = 0.428571428571
+  Running multiplication = 0.30357142857143
+  friend: P(friend|NOT_SPAM)^1 = (0.28571429)^1 = 0.285714285714
+  Running multiplication = 0.08673469387755
+  lunch: P(lunch|NOT_SPAM)^1 = (0.19047619)^1 = 0.190476190476
+  Running multiplication = 0.01652089407191
+  money: frequency 0, so factor = 1 (no effect)
+Full substitution: 0.70833333 × (0.42857143)^1 × (0.28571429)^1 × (0.19047619)^1
+FINAL Score(NOT_SPAM) = 0.016520894072
+
+Calculate Score(SPAM)
+Score(SPAM) = P(SPAM) × PRODUCT[P(word | SPAM) ^ frequency(word)]
+Start with prior P(SPAM) = 0.2916666667
+  dear: P(dear|SPAM)^1 = (0.27272727)^1 = 0.272727272727
+  Running multiplication = 0.07954545454545
+  friend: P(friend|SPAM)^1 = (0.18181818)^1 = 0.181818181818
+  Running multiplication = 0.01446280991736
+  lunch: P(lunch|SPAM)^1 = (0.09090909)^1 = 0.090909090909
+  Running multiplication = 0.00131480090158
+  money: frequency 0, so factor = 1 (no effect)
+Full substitution: 0.29166667 × (0.27272727)^1 × (0.18181818)^1 × (0.09090909)^1
+FINAL Score(SPAM) = 0.001314800902
+
+STEP 7: DECISION RULE AND EXPLAINABLE AI
+Compare Score(NOT_SPAM)=0.016520894072 and Score(SPAM)=0.001314800902
+Posterior = class score / (NOT_SPAM score + SPAM score)
+P(NOT_SPAM | email) = 0.016520894072 / 0.017835694973 = 92.628261%
+P(SPAM | email) = 0.001314800902 / 0.017835694973 = 7.371739%
+FINAL PREDICTION = NOT_SPAM
+Keyword explanations (individual likelihood comparison):
+  dear appears 1 time(s); P(dear|NOT_SPAM)=0.428571, P(dear|SPAM)=0.272727; favors NOT_SPAM
+  friend appears 1 time(s); P(friend|NOT_SPAM)=0.285714, P(friend|SPAM)=0.181818; favors NOT_SPAM
+  lunch appears 1 time(s); P(lunch|NOT_SPAM)=0.190476, P(lunch|SPAM)=0.090909; favors NOT_SPAM
+Actual label = NOT_SPAM; correct = True
+
+TEST EMAIL 6 (ID: TE006)
+Complete email: The finance office has approved the money needed to purchase laboratory supplies.
+Extracted feature vector: dear=0, friend=0, lunch=0, money=1
+
+Calculate Score(NOT_SPAM)
+Score(NOT_SPAM) = P(NOT_SPAM) × PRODUCT[P(word | NOT_SPAM) ^ frequency(word)]
+Start with prior P(NOT_SPAM) = 0.7083333333
+  dear: frequency 0, so factor = 1 (no effect)
+  friend: frequency 0, so factor = 1 (no effect)
+  lunch: frequency 0, so factor = 1 (no effect)
+  money: P(money|NOT_SPAM)^1 = (0.09523810)^1 = 0.095238095238
+  Running multiplication = 0.06746031746032
+Full substitution: 0.70833333 × (0.09523810)^1
+FINAL Score(NOT_SPAM) = 0.067460317460
+
+Calculate Score(SPAM)
+Score(SPAM) = P(SPAM) × PRODUCT[P(word | SPAM) ^ frequency(word)]
+Start with prior P(SPAM) = 0.2916666667
+  dear: frequency 0, so factor = 1 (no effect)
+  friend: frequency 0, so factor = 1 (no effect)
+  lunch: frequency 0, so factor = 1 (no effect)
+  money: P(money|SPAM)^1 = (0.45454545)^1 = 0.454545454545
+  Running multiplication = 0.13257575757576
+Full substitution: 0.29166667 × (0.45454545)^1
+FINAL Score(SPAM) = 0.132575757576
+
+STEP 7: DECISION RULE AND EXPLAINABLE AI
+Compare Score(NOT_SPAM)=0.067460317460 and Score(SPAM)=0.132575757576
+Posterior = class score / (NOT_SPAM score + SPAM score)
+P(NOT_SPAM | email) = 0.067460317460 / 0.200036075036 = 33.724076%
+P(SPAM | email) = 0.132575757576 / 0.200036075036 = 66.275924%
+FINAL PREDICTION = SPAM
+Keyword explanations (individual likelihood comparison):
+  money appears 1 time(s); P(money|NOT_SPAM)=0.095238, P(money|SPAM)=0.454545; favors SPAM
+Actual label = NOT_SPAM; correct = False
+
+TEST EMAIL 7 (ID: TE007)
+Complete email: Dear team, the project review begins at nine and attendance is required.
+Extracted feature vector: dear=1, friend=0, lunch=0, money=0
+
+Calculate Score(NOT_SPAM)
+Score(NOT_SPAM) = P(NOT_SPAM) × PRODUCT[P(word | NOT_SPAM) ^ frequency(word)]
+Start with prior P(NOT_SPAM) = 0.7083333333
+  dear: P(dear|NOT_SPAM)^1 = (0.42857143)^1 = 0.428571428571
+  Running multiplication = 0.30357142857143
+  friend: frequency 0, so factor = 1 (no effect)
+  lunch: frequency 0, so factor = 1 (no effect)
+  money: frequency 0, so factor = 1 (no effect)
+Full substitution: 0.70833333 × (0.42857143)^1
+FINAL Score(NOT_SPAM) = 0.303571428571
+
+Calculate Score(SPAM)
+Score(SPAM) = P(SPAM) × PRODUCT[P(word | SPAM) ^ frequency(word)]
+Start with prior P(SPAM) = 0.2916666667
+  dear: P(dear|SPAM)^1 = (0.27272727)^1 = 0.272727272727
+  Running multiplication = 0.07954545454545
+  friend: frequency 0, so factor = 1 (no effect)
+  lunch: frequency 0, so factor = 1 (no effect)
+  money: frequency 0, so factor = 1 (no effect)
+Full substitution: 0.29166667 × (0.27272727)^1
+FINAL Score(SPAM) = 0.079545454545
+
+STEP 7: DECISION RULE AND EXPLAINABLE AI
+Compare Score(NOT_SPAM)=0.303571428571 and Score(SPAM)=0.079545454545
+Posterior = class score / (NOT_SPAM score + SPAM score)
+P(NOT_SPAM | email) = 0.303571428571 / 0.383116883117 = 79.237288%
+P(SPAM | email) = 0.079545454545 / 0.383116883117 = 20.762712%
+FINAL PREDICTION = NOT_SPAM
+Keyword explanations (individual likelihood comparison):
+  dear appears 1 time(s); P(dear|NOT_SPAM)=0.428571, P(dear|SPAM)=0.272727; favors NOT_SPAM
+Actual label = NOT_SPAM; correct = True
+
+TEST EMAIL 8 (ID: TE008)
+Complete email: We have sent the updated course outlines to the examination office for approval.
+Extracted feature vector: dear=0, friend=0, lunch=0, money=0
+
+Calculate Score(NOT_SPAM)
+Score(NOT_SPAM) = P(NOT_SPAM) × PRODUCT[P(word | NOT_SPAM) ^ frequency(word)]
+Start with prior P(NOT_SPAM) = 0.7083333333
+  dear: frequency 0, so factor = 1 (no effect)
+  friend: frequency 0, so factor = 1 (no effect)
+  lunch: frequency 0, so factor = 1 (no effect)
+  money: frequency 0, so factor = 1 (no effect)
+Full substitution: 0.70833333
+FINAL Score(NOT_SPAM) = 0.708333333333
+
+Calculate Score(SPAM)
+Score(SPAM) = P(SPAM) × PRODUCT[P(word | SPAM) ^ frequency(word)]
+Start with prior P(SPAM) = 0.2916666667
+  dear: frequency 0, so factor = 1 (no effect)
+  friend: frequency 0, so factor = 1 (no effect)
+  lunch: frequency 0, so factor = 1 (no effect)
+  money: frequency 0, so factor = 1 (no effect)
+Full substitution: 0.29166667
+FINAL Score(SPAM) = 0.291666666667
+
+STEP 7: DECISION RULE AND EXPLAINABLE AI
+Compare Score(NOT_SPAM)=0.708333333333 and Score(SPAM)=0.291666666667
+Posterior = class score / (NOT_SPAM score + SPAM score)
+P(NOT_SPAM | email) = 0.708333333333 / 1.000000000000 = 70.833333%
+P(SPAM | email) = 0.291666666667 / 1.000000000000 = 29.166667%
+FINAL PREDICTION = NOT_SPAM
+Keyword explanations (individual likelihood comparison):
+No selected keywords found: the prediction follows the class priors.
+Actual label = NOT_SPAM; correct = True
+
+TEST EMAIL 9 (ID: TE009)
+Complete email: Dear account holder, send money immediately to claim your exclusive cash reward.
+Extracted feature vector: dear=1, friend=0, lunch=0, money=1
+
+Calculate Score(NOT_SPAM)
+Score(NOT_SPAM) = P(NOT_SPAM) × PRODUCT[P(word | NOT_SPAM) ^ frequency(word)]
+Start with prior P(NOT_SPAM) = 0.7083333333
+  dear: P(dear|NOT_SPAM)^1 = (0.42857143)^1 = 0.428571428571
+  Running multiplication = 0.30357142857143
+  friend: frequency 0, so factor = 1 (no effect)
+  lunch: frequency 0, so factor = 1 (no effect)
+  money: P(money|NOT_SPAM)^1 = (0.09523810)^1 = 0.095238095238
+  Running multiplication = 0.02891156462585
+Full substitution: 0.70833333 × (0.42857143)^1 × (0.09523810)^1
+FINAL Score(NOT_SPAM) = 0.028911564626
+
+Calculate Score(SPAM)
+Score(SPAM) = P(SPAM) × PRODUCT[P(word | SPAM) ^ frequency(word)]
+Start with prior P(SPAM) = 0.2916666667
+  dear: P(dear|SPAM)^1 = (0.27272727)^1 = 0.272727272727
+  Running multiplication = 0.07954545454545
+  friend: frequency 0, so factor = 1 (no effect)
+  lunch: frequency 0, so factor = 1 (no effect)
+  money: P(money|SPAM)^1 = (0.45454545)^1 = 0.454545454545
+  Running multiplication = 0.03615702479339
+Full substitution: 0.29166667 × (0.27272727)^1 × (0.45454545)^1
+FINAL Score(SPAM) = 0.036157024793
+
+STEP 7: DECISION RULE AND EXPLAINABLE AI
+Compare Score(NOT_SPAM)=0.028911564626 and Score(SPAM)=0.036157024793
+Posterior = class score / (NOT_SPAM score + SPAM score)
+P(NOT_SPAM | email) = 0.028911564626 / 0.065068589419 = 44.432444%
+P(SPAM | email) = 0.036157024793 / 0.065068589419 = 55.567556%
+FINAL PREDICTION = SPAM
+Keyword explanations (individual likelihood comparison):
+  dear appears 1 time(s); P(dear|NOT_SPAM)=0.428571, P(dear|SPAM)=0.272727; favors NOT_SPAM
+  money appears 1 time(s); P(money|NOT_SPAM)=0.095238, P(money|SPAM)=0.454545; favors SPAM
+Actual label = SPAM; correct = True
+
+TEST EMAIL 10 (ID: TE010)
+Complete email: You have won a prize and must transfer money to activate your payment today.
+Extracted feature vector: dear=0, friend=0, lunch=0, money=1
+
+Calculate Score(NOT_SPAM)
+Score(NOT_SPAM) = P(NOT_SPAM) × PRODUCT[P(word | NOT_SPAM) ^ frequency(word)]
+Start with prior P(NOT_SPAM) = 0.7083333333
+  dear: frequency 0, so factor = 1 (no effect)
+  friend: frequency 0, so factor = 1 (no effect)
+  lunch: frequency 0, so factor = 1 (no effect)
+  money: P(money|NOT_SPAM)^1 = (0.09523810)^1 = 0.095238095238
+  Running multiplication = 0.06746031746032
+Full substitution: 0.70833333 × (0.09523810)^1
+FINAL Score(NOT_SPAM) = 0.067460317460
+
+Calculate Score(SPAM)
+Score(SPAM) = P(SPAM) × PRODUCT[P(word | SPAM) ^ frequency(word)]
+Start with prior P(SPAM) = 0.2916666667
+  dear: frequency 0, so factor = 1 (no effect)
+  friend: frequency 0, so factor = 1 (no effect)
+  lunch: frequency 0, so factor = 1 (no effect)
+  money: P(money|SPAM)^1 = (0.45454545)^1 = 0.454545454545
+  Running multiplication = 0.13257575757576
+Full substitution: 0.29166667 × (0.45454545)^1
+FINAL Score(SPAM) = 0.132575757576
+
+STEP 7: DECISION RULE AND EXPLAINABLE AI
+Compare Score(NOT_SPAM)=0.067460317460 and Score(SPAM)=0.132575757576
+Posterior = class score / (NOT_SPAM score + SPAM score)
+P(NOT_SPAM | email) = 0.067460317460 / 0.200036075036 = 33.724076%
+P(SPAM | email) = 0.132575757576 / 0.200036075036 = 66.275924%
+FINAL PREDICTION = SPAM
+Keyword explanations (individual likelihood comparison):
+  money appears 1 time(s); P(money|NOT_SPAM)=0.095238, P(money|SPAM)=0.454545; favors SPAM
+Actual label = SPAM; correct = True
+
+TEST EMAIL 11 (ID: TE011)
+Complete email: Dear friend, you can receive money quickly by completing this urgent registration.
+Extracted feature vector: dear=1, friend=1, lunch=0, money=1
+
+Calculate Score(NOT_SPAM)
+Score(NOT_SPAM) = P(NOT_SPAM) × PRODUCT[P(word | NOT_SPAM) ^ frequency(word)]
+Start with prior P(NOT_SPAM) = 0.7083333333
+  dear: P(dear|NOT_SPAM)^1 = (0.42857143)^1 = 0.428571428571
+  Running multiplication = 0.30357142857143
+  friend: P(friend|NOT_SPAM)^1 = (0.28571429)^1 = 0.285714285714
+  Running multiplication = 0.08673469387755
+  lunch: frequency 0, so factor = 1 (no effect)
+  money: P(money|NOT_SPAM)^1 = (0.09523810)^1 = 0.095238095238
+  Running multiplication = 0.00826044703596
+Full substitution: 0.70833333 × (0.42857143)^1 × (0.28571429)^1 × (0.09523810)^1
+FINAL Score(NOT_SPAM) = 0.008260447036
+
+Calculate Score(SPAM)
+Score(SPAM) = P(SPAM) × PRODUCT[P(word | SPAM) ^ frequency(word)]
+Start with prior P(SPAM) = 0.2916666667
+  dear: P(dear|SPAM)^1 = (0.27272727)^1 = 0.272727272727
+  Running multiplication = 0.07954545454545
+  friend: P(friend|SPAM)^1 = (0.18181818)^1 = 0.181818181818
+  Running multiplication = 0.01446280991736
+  lunch: frequency 0, so factor = 1 (no effect)
+  money: P(money|SPAM)^1 = (0.45454545)^1 = 0.454545454545
+  Running multiplication = 0.00657400450789
+Full substitution: 0.29166667 × (0.27272727)^1 × (0.18181818)^1 × (0.45454545)^1
+FINAL Score(SPAM) = 0.006574004508
+
+STEP 7: DECISION RULE AND EXPLAINABLE AI
+Compare Score(NOT_SPAM)=0.008260447036 and Score(SPAM)=0.006574004508
+Posterior = class score / (NOT_SPAM score + SPAM score)
+P(NOT_SPAM | email) = 0.008260447036 / 0.014834451544 = 55.684209%
+P(SPAM | email) = 0.006574004508 / 0.014834451544 = 44.315791%
+FINAL PREDICTION = NOT_SPAM
+Keyword explanations (individual likelihood comparison):
+  dear appears 1 time(s); P(dear|NOT_SPAM)=0.428571, P(dear|SPAM)=0.272727; favors NOT_SPAM
+  friend appears 1 time(s); P(friend|NOT_SPAM)=0.285714, P(friend|SPAM)=0.181818; favors NOT_SPAM
+  money appears 1 time(s); P(money|NOT_SPAM)=0.095238, P(money|SPAM)=0.454545; favors SPAM
+Actual label = SPAM; correct = False
+
+TEST EMAIL 12 (ID: TE012)
+Complete email: Unlock a guaranteed reward now by sending money to our processing agent.
+Extracted feature vector: dear=0, friend=0, lunch=0, money=1
+
+Calculate Score(NOT_SPAM)
+Score(NOT_SPAM) = P(NOT_SPAM) × PRODUCT[P(word | NOT_SPAM) ^ frequency(word)]
+Start with prior P(NOT_SPAM) = 0.7083333333
+  dear: frequency 0, so factor = 1 (no effect)
+  friend: frequency 0, so factor = 1 (no effect)
+  lunch: frequency 0, so factor = 1 (no effect)
+  money: P(money|NOT_SPAM)^1 = (0.09523810)^1 = 0.095238095238
+  Running multiplication = 0.06746031746032
+Full substitution: 0.70833333 × (0.09523810)^1
+FINAL Score(NOT_SPAM) = 0.067460317460
+
+Calculate Score(SPAM)
+Score(SPAM) = P(SPAM) × PRODUCT[P(word | SPAM) ^ frequency(word)]
+Start with prior P(SPAM) = 0.2916666667
+  dear: frequency 0, so factor = 1 (no effect)
+  friend: frequency 0, so factor = 1 (no effect)
+  lunch: frequency 0, so factor = 1 (no effect)
+  money: P(money|SPAM)^1 = (0.45454545)^1 = 0.454545454545
+  Running multiplication = 0.13257575757576
+Full substitution: 0.29166667 × (0.45454545)^1
+FINAL Score(SPAM) = 0.132575757576
+
+STEP 7: DECISION RULE AND EXPLAINABLE AI
+Compare Score(NOT_SPAM)=0.067460317460 and Score(SPAM)=0.132575757576
+Posterior = class score / (NOT_SPAM score + SPAM score)
+P(NOT_SPAM | email) = 0.067460317460 / 0.200036075036 = 33.724076%
+P(SPAM | email) = 0.132575757576 / 0.200036075036 = 66.275924%
+FINAL PREDICTION = SPAM
+Keyword explanations (individual likelihood comparison):
+  money appears 1 time(s); P(money|NOT_SPAM)=0.095238, P(money|SPAM)=0.454545; favors SPAM
+Actual label = SPAM; correct = True
+
+TEST EMAIL 13 (ID: TE013)
+Complete email: Your special investment offer promises fast returns with no risk or paperwork.
+Extracted feature vector: dear=0, friend=0, lunch=0, money=0
+
+Calculate Score(NOT_SPAM)
+Score(NOT_SPAM) = P(NOT_SPAM) × PRODUCT[P(word | NOT_SPAM) ^ frequency(word)]
+Start with prior P(NOT_SPAM) = 0.7083333333
+  dear: frequency 0, so factor = 1 (no effect)
+  friend: frequency 0, so factor = 1 (no effect)
+  lunch: frequency 0, so factor = 1 (no effect)
+  money: frequency 0, so factor = 1 (no effect)
+Full substitution: 0.70833333
+FINAL Score(NOT_SPAM) = 0.708333333333
+
+Calculate Score(SPAM)
+Score(SPAM) = P(SPAM) × PRODUCT[P(word | SPAM) ^ frequency(word)]
+Start with prior P(SPAM) = 0.2916666667
+  dear: frequency 0, so factor = 1 (no effect)
+  friend: frequency 0, so factor = 1 (no effect)
+  lunch: frequency 0, so factor = 1 (no effect)
+  money: frequency 0, so factor = 1 (no effect)
+Full substitution: 0.29166667
+FINAL Score(SPAM) = 0.291666666667
+
+STEP 7: DECISION RULE AND EXPLAINABLE AI
+Compare Score(NOT_SPAM)=0.708333333333 and Score(SPAM)=0.291666666667
+Posterior = class score / (NOT_SPAM score + SPAM score)
+P(NOT_SPAM | email) = 0.708333333333 / 1.000000000000 = 70.833333%
+P(SPAM | email) = 0.291666666667 / 1.000000000000 = 29.166667%
+FINAL PREDICTION = NOT_SPAM
+Keyword explanations (individual likelihood comparison):
+No selected keywords found: the prediction follows the class priors.
+Actual label = SPAM; correct = False
+
+TEST EMAIL 14 (ID: TE014)
+Complete email: Dear recipient, you have been selected for a bonus; respond immediately to collect it.
+Extracted feature vector: dear=1, friend=0, lunch=0, money=0
+
+Calculate Score(NOT_SPAM)
+Score(NOT_SPAM) = P(NOT_SPAM) × PRODUCT[P(word | NOT_SPAM) ^ frequency(word)]
+Start with prior P(NOT_SPAM) = 0.7083333333
+  dear: P(dear|NOT_SPAM)^1 = (0.42857143)^1 = 0.428571428571
+  Running multiplication = 0.30357142857143
+  friend: frequency 0, so factor = 1 (no effect)
+  lunch: frequency 0, so factor = 1 (no effect)
+  money: frequency 0, so factor = 1 (no effect)
+Full substitution: 0.70833333 × (0.42857143)^1
+FINAL Score(NOT_SPAM) = 0.303571428571
+
+Calculate Score(SPAM)
+Score(SPAM) = P(SPAM) × PRODUCT[P(word | SPAM) ^ frequency(word)]
+Start with prior P(SPAM) = 0.2916666667
+  dear: P(dear|SPAM)^1 = (0.27272727)^1 = 0.272727272727
+  Running multiplication = 0.07954545454545
+  friend: frequency 0, so factor = 1 (no effect)
+  lunch: frequency 0, so factor = 1 (no effect)
+  money: frequency 0, so factor = 1 (no effect)
+Full substitution: 0.29166667 × (0.27272727)^1
+FINAL Score(SPAM) = 0.079545454545
+
+STEP 7: DECISION RULE AND EXPLAINABLE AI
+Compare Score(NOT_SPAM)=0.303571428571 and Score(SPAM)=0.079545454545
+Posterior = class score / (NOT_SPAM score + SPAM score)
+P(NOT_SPAM | email) = 0.303571428571 / 0.383116883117 = 79.237288%
+P(SPAM | email) = 0.079545454545 / 0.383116883117 = 20.762712%
+FINAL PREDICTION = NOT_SPAM
+Keyword explanations (individual likelihood comparison):
+  dear appears 1 time(s); P(dear|NOT_SPAM)=0.428571, P(dear|SPAM)=0.272727; favors NOT_SPAM
+Actual label = SPAM; correct = False
+
+TEST EMAIL 15 (ID: TE015)
+Complete email: Make money today with this exclusive offer available for a limited time.
+Extracted feature vector: dear=0, friend=0, lunch=0, money=1
+
+Calculate Score(NOT_SPAM)
+Score(NOT_SPAM) = P(NOT_SPAM) × PRODUCT[P(word | NOT_SPAM) ^ frequency(word)]
+Start with prior P(NOT_SPAM) = 0.7083333333
+  dear: frequency 0, so factor = 1 (no effect)
+  friend: frequency 0, so factor = 1 (no effect)
+  lunch: frequency 0, so factor = 1 (no effect)
+  money: P(money|NOT_SPAM)^1 = (0.09523810)^1 = 0.095238095238
+  Running multiplication = 0.06746031746032
+Full substitution: 0.70833333 × (0.09523810)^1
+FINAL Score(NOT_SPAM) = 0.067460317460
+
+Calculate Score(SPAM)
+Score(SPAM) = P(SPAM) × PRODUCT[P(word | SPAM) ^ frequency(word)]
+Start with prior P(SPAM) = 0.2916666667
+  dear: frequency 0, so factor = 1 (no effect)
+  friend: frequency 0, so factor = 1 (no effect)
+  lunch: frequency 0, so factor = 1 (no effect)
+  money: P(money|SPAM)^1 = (0.45454545)^1 = 0.454545454545
+  Running multiplication = 0.13257575757576
+Full substitution: 0.29166667 × (0.45454545)^1
+FINAL Score(SPAM) = 0.132575757576
+
+STEP 7: DECISION RULE AND EXPLAINABLE AI
+Compare Score(NOT_SPAM)=0.067460317460 and Score(SPAM)=0.132575757576
+Posterior = class score / (NOT_SPAM score + SPAM score)
+P(NOT_SPAM | email) = 0.067460317460 / 0.200036075036 = 33.724076%
+P(SPAM | email) = 0.132575757576 / 0.200036075036 = 66.275924%
+FINAL PREDICTION = SPAM
+Keyword explanations (individual likelihood comparison):
+  money appears 1 time(s); P(money|NOT_SPAM)=0.095238, P(money|SPAM)=0.454545; favors SPAM
+Actual label = SPAM; correct = True
+
+TEST EMAIL 16 (ID: TE016)
+Complete email: Your account has been selected for a prize; pay the release charge immediately.
+Extracted feature vector: dear=0, friend=0, lunch=0, money=0
+
+Calculate Score(NOT_SPAM)
+Score(NOT_SPAM) = P(NOT_SPAM) × PRODUCT[P(word | NOT_SPAM) ^ frequency(word)]
+Start with prior P(NOT_SPAM) = 0.7083333333
+  dear: frequency 0, so factor = 1 (no effect)
+  friend: frequency 0, so factor = 1 (no effect)
+  lunch: frequency 0, so factor = 1 (no effect)
+  money: frequency 0, so factor = 1 (no effect)
+Full substitution: 0.70833333
+FINAL Score(NOT_SPAM) = 0.708333333333
+
+Calculate Score(SPAM)
+Score(SPAM) = P(SPAM) × PRODUCT[P(word | SPAM) ^ frequency(word)]
+Start with prior P(SPAM) = 0.2916666667
+  dear: frequency 0, so factor = 1 (no effect)
+  friend: frequency 0, so factor = 1 (no effect)
+  lunch: frequency 0, so factor = 1 (no effect)
+  money: frequency 0, so factor = 1 (no effect)
+Full substitution: 0.29166667
+FINAL Score(SPAM) = 0.291666666667
+
+STEP 7: DECISION RULE AND EXPLAINABLE AI
+Compare Score(NOT_SPAM)=0.708333333333 and Score(SPAM)=0.291666666667
+Posterior = class score / (NOT_SPAM score + SPAM score)
+P(NOT_SPAM | email) = 0.708333333333 / 1.000000000000 = 70.833333%
+P(SPAM | email) = 0.291666666667 / 1.000000000000 = 29.166667%
+FINAL PREDICTION = NOT_SPAM
+Keyword explanations (individual likelihood comparison):
+No selected keywords found: the prediction follows the class priors.
+Actual label = SPAM; correct = False
+
+============================================================================
+STEP 7: SUMMARY OF ALL TEST EMAIL PREDICTIONS
+============================================================================
+ID         ACTUAL       PREDICTED         P(SPAM) RESULT    
+TE001      NOT_SPAM     NOT_SPAM         14.2917% CORRECT   
+TE002      NOT_SPAM     NOT_SPAM         20.7627% CORRECT   
+TE003      NOT_SPAM     NOT_SPAM         20.7627% CORRECT   
+TE004      NOT_SPAM     NOT_SPAM         16.4246% CORRECT   
+TE005      NOT_SPAM     NOT_SPAM          7.3717% CORRECT   
+TE006      NOT_SPAM     SPAM             66.2759% WRONG     
+TE007      NOT_SPAM     NOT_SPAM         20.7627% CORRECT   
+TE008      NOT_SPAM     NOT_SPAM         29.1667% CORRECT   
+TE009      SPAM         SPAM             55.5676% CORRECT   
+TE010      SPAM         SPAM             66.2759% CORRECT   
+TE011      SPAM         NOT_SPAM         44.3158% WRONG     
+TE012      SPAM         SPAM             66.2759% CORRECT   
+TE013      SPAM         NOT_SPAM         29.1667% WRONG     
+TE014      SPAM         NOT_SPAM         20.7627% WRONG     
+TE015      SPAM         SPAM             66.2759% CORRECT   
+TE016      SPAM         NOT_SPAM         29.1667% WRONG     
+
+============================================================================
+STEP 8: CONFUSION MATRIX AND EVALUATION
+============================================================================
+Confusion matrix: rows = actual class; columns = predicted class
+                    NOT_SPAM   SPAM
+Actual NOT_SPAM            7      1
+Actual SPAM                4      4
+TP=4, TN=7, FP=1, FN=4
+Accuracy  = (TP+TN)/N = (4+7)/16 = 68.7500%
+Precision = TP/(TP+FP) = 4/(4+1) = 80.0000%
+Recall    = TP/(TP+FN) = 4/(4+4) = 50.0000%
+F1-score  = 2*Precision*Recall/(Precision+Recall) = 61.5385%

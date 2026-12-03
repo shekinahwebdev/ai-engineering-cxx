@@ -1,0 +1,25 @@
+email_id,email_text,label
+TR001,"Dear colleague, the faculty meeting is scheduled for Tuesday at ten in the conference room. Please confirm your attendance.",NOT_SPAM
+TR002,"Dear coordinator, I have attached the approved timetable for the upcoming semester. Kindly circulate it to the teaching staff.",NOT_SPAM
+TR003,"Dear lecturer, your research proposal has been received and forwarded to the review committee. Thank you for your submission.",NOT_SPAM
+TR004,"Dear administrator, the updated student registration report is ready for verification. Please review the attached summary.",NOT_SPAM
+TR005,"Dear researcher, the laboratory equipment has arrived and is available for collection at the main office.",NOT_SPAM
+TR006,"Dear supervisor, the revised dissertation chapter is attached for your comments before our next meeting.",NOT_SPAM
+TR007,"Dear team, the departmental seminar will begin at nine tomorrow morning. Please arrive a few minutes early.",NOT_SPAM
+TR008,"Dear secretary, the minutes from our previous meeting have been approved for distribution to members.",NOT_SPAM
+TR009,My friend at the library confirmed that the reserved textbook is now available for collection.,NOT_SPAM
+TR010,A friend from the engineering department will present the new research findings at our workshop.,NOT_SPAM
+TR011,Our friend in the admissions office has shared the revised orientation schedule for new students.,NOT_SPAM
+TR012,A friend on the project team will deliver the updated software documentation this afternoon.,NOT_SPAM
+TR013,The visiting scholar is a longtime friend of our department and will lead the research discussion.,NOT_SPAM
+TR014,The department has arranged lunch for participants after the morning training session.,NOT_SPAM
+TR015,Please confirm whether you will attend the working lunch following the curriculum review.,NOT_SPAM
+TR016,The committee will take a short lunch break before continuing the afternoon presentations.,NOT_SPAM
+TR017,The finance office confirmed that the reimbursement money has been transferred to the approved account.,NOT_SPAM
+TR018,"Dear recipient, you have been selected for a special prize and must open the attached claim form immediately.",SPAM
+TR019,"Dear account holder, your profile requires urgent verification through the unfamiliar link provided below.",SPAM
+TR020,Your friend has supposedly sent you an exclusive reward; visit this unknown website to claim it now.,SPAM
+TR021,You can receive money today by paying a small processing fee through the link in this message.,SPAM
+TR022,Claim your guaranteed money reward now by submitting your banking information on our website.,SPAM
+TR023,An unexpected money transfer is waiting for you; provide your account password to release it.,SPAM
+TR024,Get instant money from our promotional fund by completing this confidential payment form.,SPAM

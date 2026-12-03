@@ -1,0 +1,17 @@
+email_id,email_text,label
+TE001,"Dear friend, I hope you are doing well. Please confirm whether you can attend our meeting tomorrow morning. Kind regards, The Research Office.",NOT_SPAM
+TE002,"Dear coordinator, please review the revised teaching schedule and confirm your availability. Thank you.",NOT_SPAM
+TE003,My friend will present the research findings at our departmental seminar on Friday.,NOT_SPAM
+TE004,Please join the faculty for lunch after the annual research meeting tomorrow.,NOT_SPAM
+TE005,"Dear colleague, your friend from the library team has reserved a table for lunch after the workshop.",NOT_SPAM
+TE006,The finance office has approved the money needed to purchase laboratory supplies.,NOT_SPAM
+TE007,"Dear team, the project review begins at nine and attendance is required.",NOT_SPAM
+TE008,We have sent the updated course outlines to the examination office for approval.,NOT_SPAM
+TE009,"Dear account holder, send money immediately to claim your exclusive cash reward.",SPAM
+TE010,You have won a prize and must transfer money to activate your payment today.,SPAM
+TE011,"Dear friend, you can receive money quickly by completing this urgent registration.",SPAM
+TE012,Unlock a guaranteed reward now by sending money to our processing agent.,SPAM
+TE013,Your special investment offer promises fast returns with no risk or paperwork.,SPAM
+TE014,"Dear recipient, you have been selected for a bonus; respond immediately to collect it.",SPAM
+TE015,Make money today with this exclusive offer available for a limited time.,SPAM
+TE016,Your account has been selected for a prize; pay the release charge immediately.,SPAM
